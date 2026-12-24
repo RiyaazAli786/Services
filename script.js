@@ -100,13 +100,33 @@
     const email = "rahmatullaha845@gmail.com";
     try {
       await navigator.clipboard.writeText(email);
-      const original = copyEmailBtn.textContent;
+      const original = copyEmailBtn.innerHTML;
       copyEmailBtn.textContent = "Copied!";
       setTimeout(() => {
-        copyEmailBtn.textContent = original;
+        copyEmailBtn.innerHTML = original;
       }, 2000);
     } catch {
       window.location.href = `mailto:${email}`;
     }
+  });
+
+  // Contact card copy buttons
+  document.querySelectorAll(".copy-chip").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const value = btn.dataset.copy || "";
+      if (!value) return;
+      try {
+        await navigator.clipboard.writeText(value);
+        const original = btn.innerHTML;
+        btn.classList.add("copied");
+        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+        setTimeout(() => {
+          btn.classList.remove("copied");
+          btn.innerHTML = original;
+        }, 1600);
+      } catch {
+        // Fallback ignored
+      }
+    });
   });
 })();
