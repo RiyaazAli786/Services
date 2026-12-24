@@ -1,9 +1,9 @@
 (() => {
   const root = document.documentElement;
   const themeToggle = document.getElementById("theme-toggle");
-  const themeIcon = themeToggle?.querySelector(".theme-icon");
   const mobileMenuBtn = document.getElementById("mobile-menu-btn");
   const mobileDrawer = document.getElementById("mobile-drawer");
+  const navLinks = Array.from(document.querySelectorAll(".nav-links a"));
   const filterButtons = document.querySelectorAll(".filter-btn");
   const searchInput = document.getElementById("service-search");
   const serviceCards = Array.from(document.querySelectorAll(".service-card"));
@@ -15,13 +15,11 @@
     yearEl.textContent = String(new Date().getFullYear());
   }
 
-  // Theme initialization & toggle
+  // Theme initialization & toggle switch
   const savedTheme = localStorage.getItem("ra-services-theme");
   const applyTheme = (theme) => {
     root.setAttribute("data-theme", theme);
-    if (themeIcon) {
-      themeIcon.textContent = theme === "light" ? "☾" : "☀";
-    }
+    themeToggle?.setAttribute("aria-checked", theme === "dark" ? "true" : "false");
   };
   applyTheme(savedTheme === "light" ? "light" : "dark");
 
@@ -30,6 +28,44 @@
     applyTheme(next);
     localStorage.setItem("ra-services-theme", next);
   });
+
+  // Active navbar tab tracking on click & scroll
+  const setActiveNav = (id) => {
+    navLinks.forEach((link) => {
+      const isMatch = link.getAttribute("href") === `#${id}`;
+      link.classList.toggle("active", isMatch);
+      if (isMatch) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  };
+
+  navLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+      const targetId = link.getAttribute("href")?.replace("#", "");
+      if (targetId) setActiveNav(targetId);
+    });
+  });
+
+  const trackedSections = ["services", "capabilities", "process", "contact"]
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+
+  if ("IntersectionObserver" in window && trackedSections.length > 0) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveNav(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: "-35% 0px -55% 0px", threshold: 0 }
+    );
+    trackedSections.forEach((section) => observer.observe(section));
+  }
 
   // Mobile navigation drawer
   mobileMenuBtn?.addEventListener("click", () => {
