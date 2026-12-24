@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://riyaazali786.github.io/Services/sitemap.xml
